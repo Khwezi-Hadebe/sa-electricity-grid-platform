@@ -1,0 +1,42 @@
+import { useEffect, useState } from "react";
+import { fetchHistory, fetchTomorrow, type DailyHistory, type TomorrowForecast } from "./api";
+import { AnswerCard } from "./components/AnswerCard";
+import { DemandChart } from "./components/DemandChart";
+import { HistoryTable } from "./components/HistoryTable";
+
+type State =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; forecast: TomorrowForecast; history: DailyHistory[] };
+
+export default function App() {
+  const [state, setState] = useState<State>({ status: "loading" });
+
+  useEffect(() => {
+    Promise.all([fetchTomorrow(), fetchHistory(14)])
+      .then(([forecast, history]) => setState({ status: "ready", forecast, history }))
+      .catch((error: Error) => setState({ status: "error", message: error.message }));
+  }, []);
+
+  return (
+    <main>
+      <header>
+        <h1>Load-shedding tomorrow?</h1>
+        <p className="subtitle">
+          A forecast built on Eskom Data Portal data. A portfolio project, not an official Eskom
+          schedule: check Eskom or your municipality for your area's times.
+        </p>
+      </header>
+
+      {state.status === "loading" && <p>Loading forecast…</p>}
+      {state.status === "error" && <p role="alert">Could not load the forecast: {state.message}</p>}
+      {state.status === "ready" && (
+        <>
+          <AnswerCard forecast={state.forecast} />
+          <DemandChart hours={state.forecast.hourly_demand} />
+          <HistoryTable days={state.history} />
+        </>
+      )}
+    </main>
+  );
+}
