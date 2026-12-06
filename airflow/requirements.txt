@@ -1,0 +1,6 @@
+# Airflow runs in its own virtual environment (it pins many shared libraries).
+# Tested locally with `airflow dags test eskom_grid_daily` on Python 3.12.
+# Install with: make airflow-setup
+apache-airflow-core==3.4.0
+apache-airflow-task-sdk==1.4.0
+apache-airflow-providers-standard==1.22.0
