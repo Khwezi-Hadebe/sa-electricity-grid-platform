@@ -1,0 +1,88 @@
+// DAX measures for the "Grid Demand & Outages" report.
+// Create a table called _Measures (Enter data, one empty column, then hide the column)
+// and add each measure below to it. Format strings are noted per measure.
+
+// ---------------------------------------------------------------- Coverage
+// The portal archive has gaps, so every page shows how many days it is based on.
+Days With Data =
+COUNTROWS ( fct_grid_daily )                                    // whole number
+
+Complete Supply Days =
+CALCULATE ( COUNTROWS ( fct_grid_daily ), fct_grid_daily[is_complete_supply_day] = TRUE () )
+
+// ---------------------------------------------------------------- Load-shedding
+Load-shedding Days =
+CALCULATE (
+    COUNTROWS ( fct_grid_daily ),
+    fct_grid_daily[is_complete_supply_day] = TRUE (),
+    fct_grid_daily[had_load_shedding] = TRUE ()
+)
+
+Load-shedding Day Rate =
+DIVIDE ( [Load-shedding Days], [Complete Supply Days] )        // percentage, 0 dp
+
+Load-shedding Hours =
+CALCULATE (
+    SUM ( fct_grid_daily[load_shedding_hours] ),
+    fct_grid_daily[is_complete_supply_day] = TRUE ()
+)
+
+Avg Load-shedding Hours per Day =
+DIVIDE ( [Load-shedding Hours], [Complete Supply Days] )       // decimal, 1 dp
+
+Energy Shed GWh =
+SUM ( fct_grid_daily[load_shed_gwh] )                          // decimal, 0 dp
+
+Highest Stage =
+MAX ( fct_grid_daily[max_estimated_stage] )                    // whole number
+
+// ---------------------------------------------------------------- Demand
+Peak Residual Demand MW =
+MAX ( fct_grid_daily[peak_residual_demand_mw] )                // whole number, thousands separator
+
+Avg Daily Peak MW =
+AVERAGE ( fct_grid_daily[peak_residual_demand_mw] )
+
+Residual Demand GWh =
+SUM ( fct_grid_daily[residual_demand_gwh] )
+
+// Hourly: how far Eskom's own forecast was from what happened
+Eskom Forecast MAPE =
+VAR Scored =
+    FILTER (
+        fct_grid_hourly,
+        NOT ISBLANK ( fct_grid_hourly[eskom_residual_forecast_mw] )
+            && NOT ISBLANK ( fct_grid_hourly[residual_demand_mw] )
+    )
+RETURN
+    AVERAGEX (
+        Scored,
+        ABS ( fct_grid_hourly[residual_demand_mw] - fct_grid_hourly[eskom_residual_forecast_mw] )
+            / fct_grid_hourly[residual_demand_mw]
+    )                                                          // percentage, 1 dp
+
+// ---------------------------------------------------------------- Supply side
+Avg Unplanned Outage MW =
+AVERAGE ( fct_grid_daily[avg_unplanned_outage_mw] )
+
+Avg Unplanned Outage GW =
+DIVIDE ( [Avg Unplanned Outage MW], 1000 )                     // decimal, 1 dp
+
+Renewables Share =
+AVERAGE ( fct_grid_daily[renewables_share] )                   // percentage, 1 dp
+
+Diesel and Gas GWh =
+SUM ( fct_grid_daily[diesel_and_gas_gwh] )
+
+// ---------------------------------------------------------------- Period comparison
+// Compares the 2022-23 crisis with 2025-26. Uses dim_date[eskom_financial_year].
+Load-shedding Day Rate FY2023 =
+CALCULATE ( [Load-shedding Day Rate], dim_date[eskom_financial_year] = 2023 )
+
+Load-shedding Day Rate FY2026 =
+CALCULATE ( [Load-shedding Day Rate], dim_date[eskom_financial_year] = 2026 )
+
+// ---------------------------------------------------------------- Titles
+Coverage Note =
+"Based on " & FORMAT ( [Days With Data], "#,0" ) & " days of Eskom data ("
+    & FORMAT ( [Complete Supply Days], "#,0" ) & " with full supply data)"
