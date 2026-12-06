@@ -30,7 +30,7 @@ load: db  ## Load new raw files into PostgreSQL (raw schema)
 	$(PYTHON) -m gridplatform.cli load
 
 dbt:  ## Build and test the dbt models
-	cd dbt && $(DBT) build --profiles-dir .
+	cd dbt && "$(DBT)" build --profiles-dir .
 
 train:  ## Train and evaluate the models; writes reports/model_evaluation.md
 	$(PYTHON) -m gridplatform.cli train
@@ -66,8 +66,8 @@ airflow-setup:  ## Create a separate venv with Airflow (it pins many libraries)
 	uv pip install --python $(AIRFLOW_VENV)/bin/python -e ".[dbt]" pytest==9.2.0
 
 airflow-test:  ## Run the whole daily DAG once, locally, with `airflow dags test`
-	AIRFLOW_HOME=$(CURDIR)/.airflow AIRFLOW__CORE__DAGS_FOLDER=$(CURDIR)/airflow/dags \
-	AIRFLOW__CORE__LOAD_EXAMPLES=False PATH=$(CURDIR)/$(AIRFLOW_VENV)/bin:$$PATH \
+	AIRFLOW_HOME="$(CURDIR)/.airflow" AIRFLOW__CORE__DAGS_FOLDER="$(CURDIR)/airflow/dags" \
+	AIRFLOW__CORE__LOAD_EXAMPLES=False PATH="$(CURDIR)/$(AIRFLOW_VENV)/bin:$$PATH" \
 	sh -c 'airflow db migrate && airflow dags test eskom_grid_daily'
 
 clean:  ## Remove build output (keeps downloaded data)
