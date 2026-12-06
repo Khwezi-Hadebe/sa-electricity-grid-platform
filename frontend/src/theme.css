@@ -1,0 +1,44 @@
+/*
+ * Design tokens. Palette: cream (60% main), navy (30% secondary), orange (10% accent).
+ * Change the colours here and the whole app follows.
+ */
+:root {
+  /* Palette */
+  --cream-50: #fffbf4;
+  --cream-100: #fbf4e8;
+  --cream-200: #f3e7d3;
+  --navy-700: #1f2f52;
+  --navy-800: #16233f;
+  --navy-900: #0d1730;
+  --orange-400: #ff9a4d;
+  --orange-500: #f57c2b;
+  --orange-600: #db6418;
+
+  /* Roles */
+  --surface: var(--cream-100);
+  --surface-raised: rgba(255, 251, 244, 0.72);
+  --surface-border: rgba(22, 35, 63, 0.1);
+  --text-primary: var(--navy-900);
+  --text-secondary: #5a6478;
+  --text-on-navy: var(--cream-50);
+  --accent: var(--orange-500);
+  --accent-soft: rgba(245, 124, 43, 0.14);
+  --grid: rgba(22, 35, 63, 0.08);
+  --axis: rgba(22, 35, 63, 0.25);
+  --series-1: var(--orange-500);
+
+  /* Risk states (always paired with an icon and words) */
+  --good: #2f9e6b;
+  --warning: var(--orange-500);
+  --critical: #d64545;
+
+  /* Shape and depth */
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --shadow-soft: 0 18px 40px -18px rgba(13, 23, 48, 0.35);
+  --glow-accent: 0 0 0 1px rgba(245, 124, 43, 0.25), 0 10px 30px -10px rgba(245, 124, 43, 0.45);
+
+  /* Type */
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

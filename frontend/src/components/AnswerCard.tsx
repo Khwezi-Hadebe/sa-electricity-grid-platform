@@ -7,7 +7,7 @@ const ICONS = { low: "✓", medium: "!", high: "⚠" } as const;
 export function AnswerCard({ forecast }: { forecast: TomorrowForecast }) {
   const level = riskLevel(forecast.load_shedding_probability);
   return (
-    <section className={`answer answer--${level}`} aria-live="polite">
+    <section className={`card answer answer--${level}`} aria-live="polite">
       <p className="answer__question">
         Will there be load-shedding on {formatLongDate(forecast.forecast_date)}?
       </p>

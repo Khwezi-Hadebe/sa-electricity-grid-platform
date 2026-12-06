@@ -19,24 +19,37 @@ export default function App() {
   }, []);
 
   return (
-    <main>
-      <header>
-        <h1>Load-shedding tomorrow?</h1>
-        <p className="subtitle">
-          A forecast built on Eskom Data Portal data. A portfolio project, not an official Eskom
-          schedule: check Eskom or your municipality for your area's times.
-        </p>
+    <>
+      <header className="hero">
+        <div className="hero__inner">
+          <p className="hero__eyebrow">
+            <span className="hero__pulse" aria-hidden="true" />
+            SA Electricity Grid Platform
+          </p>
+          <h1>Load-shedding tomorrow?</h1>
+          <p className="subtitle">
+            A forecast built on Eskom Data Portal data. A portfolio project, not an official Eskom
+            schedule: check Eskom or your municipality for your area's times.
+          </p>
+        </div>
       </header>
 
-      {state.status === "loading" && <p>Loading forecast…</p>}
-      {state.status === "error" && <p role="alert">Could not load the forecast: {state.message}</p>}
-      {state.status === "ready" && (
-        <>
-          <AnswerCard forecast={state.forecast} />
-          <DemandChart hours={state.forecast.hourly_demand} />
-          <HistoryTable days={state.history} />
-        </>
-      )}
-    </main>
+      <main>
+        {state.status === "loading" && <p className="card status">Loading forecast…</p>}
+        {state.status === "error" && (
+          <p className="card status" role="alert">
+            Could not load the forecast: {state.message}
+          </p>
+        )}
+        {state.status === "ready" && (
+          <>
+            <AnswerCard forecast={state.forecast} />
+            <DemandChart hours={state.forecast.hourly_demand} />
+            <HistoryTable days={state.history} />
+          </>
+        )}
+        <p className="footer">Built by Ziyanda Hadebe with Eskom Data Portal data.</p>
+      </main>
+    </>
   );
 }
