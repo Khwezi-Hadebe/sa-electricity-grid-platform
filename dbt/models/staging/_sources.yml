@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: eskom
+    description: >
+      Eskom Data Portal snapshots in long format (one row per snapshot, hour and metric).
+      Loaded by the Python loader (PostgreSQL) or by COPY INTO + an unpivot view (Snowflake).
+    schema: raw
+    tables:
+      - name: eskom_observations
+        loaded_at_field: published_at
+        freshness:
+          warn_after: { count: 2, period: day }
+          error_after: { count: 4, period: day }
+        columns:
+          - name: dataset
+            data_tests: [not_null]
+          - name: snapshot_id
+            data_tests: [not_null]
+          - name: hour_start
+            data_tests: [not_null]
+          - name: metric
+            data_tests: [not_null]
+          - name: value
+            data_tests: [not_null]

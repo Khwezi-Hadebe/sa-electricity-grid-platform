@@ -1,0 +1,35 @@
+name: grid_platform
+version: "1.0.0"
+config-version: 2
+profile: grid_platform
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # An hour counts as load-shedding when Eskom reports at least this much
+  # manual load reduction (MW). Small values are rounding noise.
+  load_shedding_threshold_mw: 100
+  # Eskom sheds roughly 1,000 MW per load-shedding stage.
+  mw_per_stage: 1000
+
+models:
+  grid_platform:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: analytics
+      +materialized: table
+
+seeds:
+  grid_platform:
+    +schema: reference
+    sa_public_holidays:
+      +column_types:
+        holiday_date: date
+        holiday_name: varchar(100)

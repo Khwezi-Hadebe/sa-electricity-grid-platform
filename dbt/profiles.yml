@@ -1,0 +1,25 @@
+# Connection profiles. Secrets come from environment variables (see .env.example).
+# Run with --profiles-dir . from this folder (the Makefile does this for you).
+grid_platform:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER', env_var('USER', 'postgres')) }}"
+      password: "{{ env_var('PGPASSWORD', '') }}"
+      dbname: "{{ env_var('PGDATABASE', 'sa_electricity_grid_platform') }}"
+      schema: dbt
+      threads: 4
+
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', '') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', '') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'TRANSFORMER') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'GRID_WH') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'GRID') }}"
+      schema: dbt
+      threads: 4

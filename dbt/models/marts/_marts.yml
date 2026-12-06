@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: fct_grid_hourly
+    description: One row per hour (SAST) with demand, generation mix, breakdowns and load-shedding.
+    columns:
+      - name: hour_start
+        description: Hour beginning, South African Standard Time.
+        data_tests: [unique, not_null]
+      - name: residual_demand_mw
+        description: Demand that Eskom's dispatchable fleet had to meet.
+      - name: eskom_residual_forecast_mw
+        description: Eskom's own most recent forecast for this hour.
+      - name: load_shed_mw
+        description: Manual load reduction (load-shedding) in MW. Zero when none was reported.
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 10000
+      - name: estimated_stage
+        description: Load-shedding stage estimated as load_shed_mw / 1000. An approximation.
+
+  - name: fct_grid_daily
+    description: One row per day. The grain of the load-shedding forecast.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+      - name: had_load_shedding
+        description: True when at least one hour had load-shedding.
+        data_tests: [not_null]
+      - name: load_shedding_hours
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 24
+
+  - name: dim_date
+    description: Calendar with SA public holidays, season and Eskom financial year.
+    columns:
+      - name: date_day
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_grid_daily')
+                field: date_day
